@@ -5,7 +5,9 @@ import (
 	"net/http"
 )
 
-func add(a, b int) int { return a - b }
+func add(a, b int) int {
+	return a + b
+}
 
 func handler(w http.ResponseWriter, _ *http.Request) {
 	_, _ = fmt.Fprint(w, add(2, 3))
