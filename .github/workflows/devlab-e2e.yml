@@ -1,0 +1,48 @@
+name: Devlab isolated E2E
+
+on:
+  push:
+    branches:
+      - 'gh-e2e/**'
+  pull_request:
+    branches:
+      - gh-e2e/starter-20261227
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [format, vet, unit, integration, race, coverage, build]
+    defaults:
+      run:
+        working-directory: devlab-e2e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: devlab-e2e/go.mod
+          cache: false
+      - name: Run selected check
+        env:
+          CHECK: ${{ matrix.check }}
+        run: |
+          set -eu
+          case "$CHECK" in
+            format) test -z "$(gofmt -l .)" ;;
+            vet) go vet ./... ;;
+            unit) go test -run '^TestAdd$' ./... ;;
+            integration) go test -run '^TestIntegration$' ./... ;;
+            race) go test -race ./... ;;
+            coverage) go test -cover ./... ;;
+            build) go build ./... ;;
+            *) exit 1 ;;
+          esac
